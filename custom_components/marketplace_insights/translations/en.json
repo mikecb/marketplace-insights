@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Marketplace Insights",
+        "description": "Shows what the code of a Marketplace project can do in the install dialog, before you install it. This is a prototype: it reports what it finds, it can't tell you that a project is safe."
+      }
+    }
+  }
+}
