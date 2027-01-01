@@ -3,6 +3,8 @@
 import asyncio
 import io
 import json
+import threading
+import time
 from pathlib import Path
 import sys
 import zipfile
@@ -115,6 +117,25 @@ def test_hostile_files_are_reported_not_raised() -> None:
     )
     assert {"syntax.py", "null.py", "deep.py"} <= {u["file"] for u in report["unread"]}
     assert [f["id"] for f in report["findings"]] == ["binary_code"]
+
+
+def test_long_chain_is_fast() -> None:
+    """Python only parses this with a large stack, which depends on the system."""
+    seconds: list[float] = []
+
+    def scan() -> None:
+        start = time.monotonic()
+        scanner.scan({"a.py": b"a" + b".b" * 16_000}, "integration")
+        seconds.append(time.monotonic() - start)
+
+    size = threading.stack_size(512 * 1024 * 1024)
+    try:
+        thread = threading.Thread(target=scan)
+        thread.start()
+    finally:
+        threading.stack_size(size)
+    thread.join()
+    assert seconds[0] < 3
 
 
 def test_requirements() -> None:

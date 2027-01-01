@@ -15,6 +15,8 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+# Every part of a chain is looked up, so a very long one would take forever
+MAX_NAME_PARTS = 50
 MAX_SOURCE_SIZE = 5 * 1024 * 1024
 MAX_EVIDENCE = 5
 MAX_SNIPPET = 160
@@ -340,6 +342,8 @@ class PythonScanner:
         """Return the full dotted name of an expression, through the imports."""
         parts: list[str] = []
         while isinstance(node, ast.Attribute):
+            if len(parts) == MAX_NAME_PARTS:
+                return None
             parts.append(node.attr)
             node = node.value
         if not isinstance(node, ast.Name):
